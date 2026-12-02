@@ -1,0 +1,85 @@
+:root {
+  /* Core Palette */
+  --bg-primary: #F8F9FC;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F2F4FA;
+  --bg-hover: #F4F1FD;
+
+  --purple-primary: #7655D9;
+  --purple-hover: #6443C8;
+  --purple-secondary: #A78BFA;
+  --purple-soft: rgba(118, 85, 217, 0.1);
+  --purple-soft-strong: rgba(118, 85, 217, 0.16);
+
+  --teal-accent: #14B8A6;
+  --teal-hover: #0D9488;
+  --teal-soft: rgba(20, 184, 166, 0.12);
+
+  --text-primary: #20243A;
+  --text-secondary: #72788B;
+  --text-muted: #9398AA;
+
+  --border-color: #E9EAF1;
+  --border-strong: #D6D9E6;
+
+  /* Semantic Colors */
+  --success: #16A34A;
+  --success-soft: rgba(22, 163, 74, 0.12);
+  --warning: #F59E0B;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --danger: #EF4444;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --info: #3B82F6;
+  --info-soft: rgba(59, 130, 246, 0.12);
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --font-scale: 1;
+  --text-main-heading: calc(34px * var(--font-scale));
+  --text-page-heading: calc(28px * var(--font-scale));
+  --text-section-heading: calc(22px * var(--font-scale));
+  --text-card-heading: calc(18px * var(--font-scale));
+  --text-body: calc(15.5px * var(--font-scale));
+  --text-supporting: calc(13.5px * var(--font-scale));
+  --text-caption: calc(12.5px * var(--font-scale));
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(32, 36, 58, 0.04);
+  --shadow-sm: 0 2px 8px rgba(32, 36, 58, 0.05), 0 1px 2px rgba(32, 36, 58, 0.03);
+  --shadow-md: 0 8px 24px rgba(32, 36, 58, 0.07), 0 2px 6px rgba(32, 36, 58, 0.04);
+  --shadow-lg: 0 18px 42px rgba(32, 36, 58, 0.12), 0 4px 12px rgba(32, 36, 58, 0.05);
+  --shadow-purple: 0 8px 20px rgba(118, 85, 217, 0.22);
+
+  /* Layout */
+  --sidebar-width: 268px;
+  --sidebar-collapsed-width: 82px;
+  --topbar-height: 74px;
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-font-size='comfortable'] {
+  --font-scale: 1.06;
+}
+
+[data-font-size='large'] {
+  --font-scale: 1.12;
+}
+
+[data-animations='off'] *,
+[data-animations='off'] *::before,
+[data-animations='off'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
