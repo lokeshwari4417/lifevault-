@@ -125,6 +125,7 @@ export default function Upload({
         fileSize: file.size,
         fileType: getShortFileType(file.type, file.name),
         objectPreviewUrl,
+        validated: validation.valid,
         status: validation.valid ? 'queued' : 'error',
         progress: 0,
         stage: validation.valid ? 'Queued' : 'Validation failed',
@@ -223,7 +224,7 @@ export default function Upload({
         </div>
 
         {readyItems.length > 1 && (
-          <Button variant="teal" onClick={handleSaveAllReady}>
+          <Button variant="sage" onClick={handleSaveAllReady}>
             <Save size={16} />
             Save All Ready ({readyItems.length})
           </Button>
@@ -370,7 +371,7 @@ export default function Upload({
                 </div>
 
                 <div style={{ display: 'flex', gap: 8 }}>
-                  {item.status === 'error' && item.file && item.fileSize > 0 && item.fileSize <= MAX_FILE_SIZE_BYTES && (
+                  {item.status === 'error' && item.validated && item.file && item.fileSize > 0 && item.fileSize <= MAX_FILE_SIZE_BYTES && (
                     <Button
                       size="sm"
                       variant="secondary"

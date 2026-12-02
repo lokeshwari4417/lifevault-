@@ -4,6 +4,32 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 /**
+ * Safely release a PDFDocumentProxy and its underlying PDFDocumentLoadingTask/worker.
+ * In pdfjs-dist v6+, destroy() lives on PDFDocumentLoadingTask (pdfDoc.loadingTask),
+ * while PDFDocumentProxy exposes cleanup() and loadingTask.
+ * Never throws so cleanup can never mask processing errors.
+ */
+export async function destroyPdfDocument(pdfDoc) {
+  if (!pdfDoc) return;
+  try {
+    if (typeof pdfDoc.cleanup === 'function') {
+      await pdfDoc.cleanup();
+    }
+  } catch {
+    // Ignore cleanup errors
+  }
+  try {
+    if (typeof pdfDoc.destroy === 'function') {
+      await pdfDoc.destroy();
+    } else if (typeof pdfDoc.loadingTask?.destroy === 'function') {
+      await pdfDoc.loadingTask.destroy();
+    }
+  } catch {
+    // Ignore destroy errors
+  }
+}
+
+/**
  * Load a PDF document from a Blob/File safely.
  */
 export async function loadPdfDocument(blob) {
@@ -17,6 +43,13 @@ export async function loadPdfDocument(blob) {
   try {
     return await loadingTask.promise;
   } catch (err) {
+    try {
+      if (typeof loadingTask.destroy === 'function') {
+        await loadingTask.destroy();
+      }
+    } catch {
+      // Ignore loadingTask cleanup errors
+    }
     if (err?.name === 'PasswordException') {
       throw new Error('This PDF is password-protected and cannot be read locally without unlocking it first.');
     }
@@ -41,7 +74,9 @@ export async function renderPdfPageToCanvas(pdfDoc, pageNumber, scale = 1.6, tar
 
   const renderTask = page.render({ canvasContext: ctx, viewport });
   await renderTask.promise;
-  page.cleanup();
+  if (typeof page.cleanup === 'function') {
+    page.cleanup();
+  }
   return canvas;
 }
 
@@ -58,7 +93,9 @@ export async function extractEmbeddedPdfText(pdfDoc, maxPages = 20) {
     const content = await page.getTextContent();
     const strings = content.items.map((item) => item.str || '').filter(Boolean);
     pageTexts.push(strings.join(' '));
-    page.cleanup();
+    if (typeof page.cleanup === 'function') {
+      page.cleanup();
+    }
   }
 
   return {
@@ -83,8 +120,6 @@ export async function generatePdfThumbnail(blob) {
   } catch {
     return { thumbnailDataUrl: null, pageCount: 0 };
   } finally {
-    if (pdfDoc) {
-      await pdfDoc.destroy().catch(() => {});
-    }
+    await destroyPdfDocument(pdfDoc);
   }
 }

@@ -10,6 +10,8 @@ import { sanitizeText, sanitizeKeywords } from '../src/utils/sanitize.js';
 import { validateUploadFile, isValidIsoDateString } from '../src/utils/validation.js';
 import { parseAndValidateBackupFile } from '../src/services/backupService.js';
 import { CATEGORIES, CATEGORY_META } from '../src/utils/constants.js';
+import { jsPDF } from 'jspdf';
+import * as pdfjsLegacy from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 test('classificationService identifies all major categories accurately', () => {
   assert.equal(
@@ -233,4 +235,50 @@ test('backupService rejects invalid backup files and accepts valid backup packag
   const parsed = await parseAndValidateBackupFile(validBackup);
   assert.equal(parsed.documentCount, 1);
   assert.equal(parsed.documents[0].id, 'doc_1');
+});
+
+test('pdfjs-dist v6 PDFDocumentProxy lacks .destroy() and safe cleanup via loadingTask.destroy() succeeds on a real PDF', async () => {
+  // Generate a real multi-page PDF in memory using jsPDF
+  const doc = new jsPDF();
+  doc.text('LifeVault Insurance Policy Number POL-778899', 20, 20);
+  doc.text('Renewal Date: 2028-12-31', 20, 35);
+  doc.addPage();
+  doc.text('Page 2 Coverage Details', 20, 20);
+  const pdfArrayBuffer = doc.output('arraybuffer');
+
+  // Verify validateUploadFile accepts the real PDF
+  const pdfFile = new File([pdfArrayBuffer], 'policy.pdf', { type: 'application/pdf' });
+  const validation = await validateUploadFile(pdfFile);
+  assert.equal(validation.valid, true);
+
+  // Load via pdfjs-dist v6.5.438
+  const loadingTask = pdfjsLegacy.getDocument({
+    data: new Uint8Array(pdfArrayBuffer),
+    isEvalSupported: false,
+    disableFontFace: true,
+  });
+  const pdfDoc = await loadingTask.promise;
+
+  assert.equal(pdfDoc.numPages, 2);
+  // Confirm the exact root cause: PDFDocumentProxy has no .destroy(), while loadingTask does
+  assert.equal(typeof pdfDoc.destroy, 'undefined');
+  assert.equal(typeof pdfDoc.cleanup, 'function');
+  assert.equal(typeof pdfDoc.loadingTask?.destroy, 'function');
+
+  // Extract text from both pages
+  const pageTexts = [];
+  for (let i = 1; i <= pdfDoc.numPages; i++) {
+    const page = await pdfDoc.getPage(i);
+    const content = await page.getTextContent();
+    pageTexts.push(content.items.map((item) => item.str || '').join(' '));
+    page.cleanup();
+  }
+  const combined = pageTexts.join('\n');
+  assert.match(combined, /POL-778899/);
+  assert.match(combined, /Page 2 Coverage Details/);
+
+  // Perform the exact safe cleanup used in pdfService.destroyPdfDocument
+  await pdfDoc.cleanup();
+  await pdfDoc.loadingTask.destroy();
+  assert.equal(loadingTask.destroyed, true);
 });

@@ -1,6 +1,7 @@
 import { createWorker } from 'tesseract.js';
 import { MAX_OCR_PDF_PAGES } from '../utils/constants.js';
 import {
+  destroyPdfDocument,
   extractEmbeddedPdfText,
   loadPdfDocument,
   renderPdfPageToCanvas,
@@ -8,15 +9,17 @@ import {
 
 let activeWorker = null;
 let workerInitPromise = null;
+let activeProgressHandler = null;
 
 async function getOcrWorker(onProgress) {
+  activeProgressHandler = onProgress;
   if (activeWorker) return activeWorker;
   if (workerInitPromise) return workerInitPromise;
 
   workerInitPromise = createWorker('eng', 1, {
     logger: (msg) => {
-      if (typeof onProgress === 'function' && msg?.status) {
-        onProgress({
+      if (typeof activeProgressHandler === 'function' && msg?.status) {
+        activeProgressHandler({
           stage: msg.status,
           progress: Math.round((msg.progress || 0) * 100),
         });
@@ -61,11 +64,19 @@ export async function terminateOcrWorker() {
  */
 async function recognizeImageSource(source, onProgress) {
   const worker = await getOcrWorker(onProgress);
-  const result = await worker.recognize(source);
-  return {
-    text: (result?.data?.text || '').trim(),
-    confidence: Math.round(result?.data?.confidence || 0),
-  };
+  try {
+    const result = await worker.recognize(source);
+    return {
+      text: (result?.data?.text || '').trim(),
+      confidence: Math.round(result?.data?.confidence || 0),
+    };
+  } catch (err) {
+    // Reset potentially broken worker so Retry starts cleanly without page reload
+    await terminateOcrWorker();
+    throw err;
+  } finally {
+    activeProgressHandler = null;
+  }
 }
 
 /**
@@ -209,8 +220,6 @@ export async function extractDocumentText(blob, mimeType, fileName = '', onProgr
           : null,
     };
   } finally {
-    if (pdfDoc) {
-      await pdfDoc.destroy().catch(() => {});
-    }
+    await destroyPdfDocument(pdfDoc);
   }
 }

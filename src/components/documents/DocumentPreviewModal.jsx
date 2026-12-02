@@ -17,7 +17,7 @@ import Modal from '../common/Modal.jsx';
 import Button from '../common/Button.jsx';
 import Badge from '../common/Badge.jsx';
 import { useObjectUrl } from '../../hooks/useObjectUrl.js';
-import { loadPdfDocument, renderPdfPageToCanvas } from '../../services/pdfService.js';
+import { destroyPdfDocument, loadPdfDocument, renderPdfPageToCanvas } from '../../services/pdfService.js';
 import { generateDocumentSummary } from '../../services/summaryService.js';
 import { getExpiryStatus } from '../../services/dateExtractionService.js';
 import {
@@ -71,7 +71,7 @@ export default function DocumentPreviewModal({
     loadPdfDocument(doc.fileBlob)
       .then((instance) => {
         if (cancelled) {
-          instance.destroy().catch(() => {});
+          destroyPdfDocument(instance);
           return;
         }
         loaded = instance;
@@ -92,7 +92,7 @@ export default function DocumentPreviewModal({
     return () => {
       cancelled = true;
       if (loaded) {
-        loaded.destroy().catch(() => {});
+        destroyPdfDocument(loaded);
       }
       setPdfDoc(null);
     };

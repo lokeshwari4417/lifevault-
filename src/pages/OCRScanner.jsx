@@ -19,7 +19,7 @@ import Badge from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import { useObjectUrl } from '../hooks/useObjectUrl.js';
 import { extractDocumentText } from '../services/ocrService.js';
-import { loadPdfDocument, renderPdfPageToCanvas } from '../services/pdfService.js';
+import { destroyPdfDocument, loadPdfDocument, renderPdfPageToCanvas } from '../services/pdfService.js';
 import { classifyDocument } from '../services/classificationService.js';
 import { extractDatesFromText } from '../services/dateExtractionService.js';
 import { validateUploadFile } from '../utils/validation.js';
@@ -67,7 +67,7 @@ function OcrWorkspacePane({
     loadPdfDocument(activeBlob)
       .then((doc) => {
         if (cancelled) {
-          doc.destroy().catch(() => {});
+          destroyPdfDocument(doc);
           return;
         }
         instance = doc;
@@ -81,7 +81,7 @@ function OcrWorkspacePane({
 
     return () => {
       cancelled = true;
-      if (instance) instance.destroy().catch(() => {});
+      if (instance) destroyPdfDocument(instance);
       setPdfDoc(null);
     };
   }, [activeBlob, isPdf]);
