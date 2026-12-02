@@ -19,7 +19,6 @@ export default function Analytics({
   onRecordActivity,
   notify,
 }) {
-  // 1. Category Chart Data
   const categoryChart = useMemo(() => {
     const items = CATEGORIES.map((cat) => ({
       cat,
@@ -33,7 +32,7 @@ export default function Analytics({
         datasets: [
           {
             data: items.map((i) => i.count),
-            backgroundColor: items.map((i) => CATEGORY_COLORS[i.cat] || '#7655D9'),
+            backgroundColor: items.map((i) => CATEGORY_COLORS[i.cat] || '#9675D4'),
             borderWidth: 2,
             borderColor: '#FFFFFF',
           },
@@ -42,13 +41,15 @@ export default function Analytics({
       options: {
         cutout: '58%',
         plugins: {
-          legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } },
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 12, padding: 14, color: '#292638', font: { size: 12.5, weight: '600' } },
+          },
         },
       },
     };
   }, [documents]);
 
-  // 2. File Type Distribution
   const fileTypeChart = useMemo(() => {
     const counts = { PDF: 0, JPG: 0, PNG: 0 };
     for (const d of documents) {
@@ -63,7 +64,7 @@ export default function Analytics({
         datasets: [
           {
             data: entries.map(([, v]) => v),
-            backgroundColor: ['#7655D9', '#14B8A6', '#F59E0B'],
+            backgroundColor: ['#9675D4', '#E9A0AD', '#91B9A8'],
             borderWidth: 2,
             borderColor: '#FFFFFF',
           },
@@ -71,19 +72,22 @@ export default function Analytics({
       },
       options: {
         plugins: {
-          legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14 } },
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 12, padding: 14, color: '#292638', font: { size: 12.5, weight: '600' } },
+          },
         },
       },
     };
   }, [documents]);
 
-  // 3. Monthly Upload Activity (Last 6 months)
-  const nowYearMonth = new Date().toISOString().slice(0, 7);
+  const currentYear = new Date().getFullYear();
+  const currentMonthIdx = new Date().getMonth();
+
   const monthlyChart = useMemo(() => {
-    const [yr, mo] = nowYearMonth.split('-').map(Number);
     const months = [];
     for (let i = 5; i >= 0; i--) {
-      const d = new Date(yr, mo - 1 - i, 1);
+      const d = new Date(currentYear, currentMonthIdx - i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const label = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
       months.push({ key, label, count: 0 });
@@ -101,8 +105,9 @@ export default function Analytics({
           {
             label: 'Documents Uploaded',
             data: months.map((m) => m.count),
-            backgroundColor: '#7655D9',
-            borderRadius: 8,
+            backgroundColor: '#9675D4',
+            hoverBackgroundColor: '#7653B6',
+            borderRadius: 10,
             maxBarThickness: 42,
           },
         ],
@@ -110,14 +115,13 @@ export default function Analytics({
       options: {
         plugins: { legend: { display: false } },
         scales: {
-          y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } },
-          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, color: '#777383' }, grid: { color: '#F3ECE8' } },
+          x: { grid: { display: false }, ticks: { color: '#292638' } },
         },
       },
     };
-  }, [documents, nowYearMonth]);
+  }, [documents, currentYear, currentMonthIdx]);
 
-  // 4. Expiry Status Breakdown
   const expiryChart = useMemo(() => {
     return {
       data: {
@@ -132,17 +136,17 @@ export default function Analytics({
               stats.validCount,
               stats.noExpiryCount,
             ],
-            backgroundColor: ['#EF4444', '#F97316', '#F59E0B', '#16A34A', '#94A3B8'],
-            borderRadius: 8,
-            maxBarThickness: 36,
+            backgroundColor: ['#D96A72', '#E9A0AD', '#F2BE91', '#91B9A8', '#D7D0CC'],
+            borderRadius: 10,
+            maxBarThickness: 38,
           },
         ],
       },
       options: {
         plugins: { legend: { display: false } },
         scales: {
-          y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } },
-          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, color: '#777383' }, grid: { color: '#F3ECE8' } },
+          x: { grid: { display: false }, ticks: { color: '#292638' } },
         },
       },
     };
@@ -154,7 +158,7 @@ export default function Analytics({
       return;
     }
     try {
-      fn(documents);
+      await fn(documents);
       await onRecordActivity?.('export', `Exported ${label}`);
       notify?.(`${label} downloaded successfully.`, 'success');
     } catch (err) {
@@ -168,13 +172,13 @@ export default function Analytics({
         <div>
           <h2 className="page-heading">Analytics & Reports</h2>
           <p className="lv-page-subtitle">
-            Live local vault metrics calculated from IndexedDB records with privacy-safe PDF and CSV exports.
+            Live vault insights calculated from IndexedDB records with privacy-safe PDF and CSV exports.
           </p>
         </div>
       </div>
 
       {/* KPI Summary */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: 16 }}>
         <StatCard label="Total Documents" value={stats.totalDocuments} />
         <StatCard label="Storage Used" value={formatBytes(stats.totalBytes)} />
         <StatCard label="Expiring / Expired" value={stats.expiredCount + stats.expiringSoonCount} />
@@ -190,7 +194,7 @@ export default function Analytics({
               Includes document names, categories, upload dates, and expiry statuses. Sensitive OCR text is excluded by default.
             </span>
           </div>
-          <span className="lv-badge lv-badge-teal">
+          <span className="lv-badge lv-badge-sage">
             <ShieldCheck size={14} />
             Privacy-Safe Exports
           </span>
@@ -223,7 +227,7 @@ export default function Analytics({
       {/* Charts */}
       <div className="lv-analytics-grid">
         <div className="lv-card">
-          <h3 className="card-heading" style={{ marginBottom: 14 }}>Documents by Category</h3>
+          <h3 className="card-heading" style={{ marginBottom: 16 }}>Documents by Category</h3>
           {categoryChart.hasData ? (
             <ChartCanvas type="doughnut" data={categoryChart.data} options={categoryChart.options} />
           ) : (
@@ -234,7 +238,7 @@ export default function Analytics({
         </div>
 
         <div className="lv-card">
-          <h3 className="card-heading" style={{ marginBottom: 14 }}>File Types Distribution</h3>
+          <h3 className="card-heading" style={{ marginBottom: 16 }}>File Types Distribution</h3>
           {fileTypeChart.hasData ? (
             <ChartCanvas type="pie" data={fileTypeChart.data} options={fileTypeChart.options} />
           ) : (
@@ -245,12 +249,12 @@ export default function Analytics({
         </div>
 
         <div className="lv-card">
-          <h3 className="card-heading" style={{ marginBottom: 14 }}>Monthly Upload Activity</h3>
+          <h3 className="card-heading" style={{ marginBottom: 16 }}>Monthly Upload Activity</h3>
           <ChartCanvas type="bar" data={monthlyChart.data} options={monthlyChart.options} />
         </div>
 
         <div className="lv-card">
-          <h3 className="card-heading" style={{ marginBottom: 14 }}>Expiry Status Breakdown</h3>
+          <h3 className="card-heading" style={{ marginBottom: 16 }}>Expiry Status Breakdown</h3>
           <ChartCanvas type="bar" data={expiryChart.data} options={expiryChart.options} />
         </div>
       </div>

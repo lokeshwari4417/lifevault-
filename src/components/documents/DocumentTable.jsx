@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, Edit3, Download, Trash2, Copy } from 'lucide-react';
+import { Eye, Edit3, Download, Trash2, Copy, Pin } from 'lucide-react';
 import { getExpiryStatus } from '../../services/dateExtractionService.js';
 import {
   formatBytes,
@@ -13,6 +13,7 @@ export default function DocumentTable({
   selectedIds,
   onToggleSelect,
   onToggleSelectAll,
+  onTogglePin,
   onPreview,
   onEdit,
   onDownload,
@@ -59,21 +60,28 @@ export default function DocumentTable({
                   />
                 </td>
                 <td>
-                  <button
-                    type="button"
-                    onClick={() => onPreview(doc)}
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      padding: 0,
-                      textAlign: 'left',
-                      fontWeight: 600,
-                      color: 'var(--text-primary)',
-                    }}
-                  >
-                    {doc.displayName}
-                  </button>
-                  <div className="caption-text">{doc.originalFileName}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    {doc.pinned && (
+                      <Pin size={14} style={{ color: 'var(--purple-deep)', flexShrink: 0 }} title="Pinned Favourite" />
+                    )}
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => onPreview(doc)}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          padding: 0,
+                          textAlign: 'left',
+                          fontWeight: 700,
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        {doc.displayName}
+                      </button>
+                      <div className="caption-text">{doc.originalFileName}</div>
+                    </div>
+                  </div>
                 </td>
                 <td>
                   <span className={`lv-badge ${getCategoryBadgeClass(doc.category)}`}>
@@ -97,7 +105,21 @@ export default function DocumentTable({
                     <button
                       type="button"
                       className="lv-icon-btn"
-                      style={{ width: 32, height: 32 }}
+                      style={{
+                        width: 34,
+                        height: 34,
+                        color: doc.pinned ? 'var(--purple-deep)' : undefined,
+                        background: doc.pinned ? 'var(--purple-soft)' : undefined,
+                      }}
+                      title={doc.pinned ? 'Unpin favourite' : 'Pin favourite'}
+                      onClick={() => onTogglePin?.(doc)}
+                    >
+                      <Pin size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="lv-icon-btn"
+                      style={{ width: 34, height: 34 }}
                       title="Preview"
                       onClick={() => onPreview(doc)}
                     >
@@ -106,7 +128,7 @@ export default function DocumentTable({
                     <button
                       type="button"
                       className="lv-icon-btn"
-                      style={{ width: 32, height: 32 }}
+                      style={{ width: 34, height: 34 }}
                       title="Edit"
                       onClick={() => onEdit(doc)}
                     >
@@ -115,7 +137,7 @@ export default function DocumentTable({
                     <button
                       type="button"
                       className="lv-icon-btn"
-                      style={{ width: 32, height: 32 }}
+                      style={{ width: 34, height: 34 }}
                       title="Copy OCR text"
                       onClick={() => onCopyText(doc)}
                     >
@@ -124,7 +146,7 @@ export default function DocumentTable({
                     <button
                       type="button"
                       className="lv-icon-btn"
-                      style={{ width: 32, height: 32 }}
+                      style={{ width: 34, height: 34 }}
                       title="Download"
                       onClick={() => onDownload(doc)}
                     >
@@ -133,7 +155,7 @@ export default function DocumentTable({
                     <button
                       type="button"
                       className="lv-icon-btn"
-                      style={{ width: 32, height: 32, color: 'var(--danger)' }}
+                      style={{ width: 34, height: 34, color: 'var(--danger)' }}
                       title="Delete"
                       onClick={() => onDelete(doc)}
                     >

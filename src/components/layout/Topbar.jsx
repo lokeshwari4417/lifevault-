@@ -117,7 +117,7 @@ export default function Topbar({
           title="View IndexedDB storage status"
           style={{ cursor: 'pointer' }}
         >
-          <HardDrive size={15} style={{ color: 'var(--teal-accent)' }} />
+          <HardDrive size={16} style={{ color: 'var(--purple-deep)' }} />
           <span>{formatBytes(stats.totalBytes)}</span>
         </button>
 
@@ -204,7 +204,7 @@ export default function Topbar({
             aria-label="Profile and theme menu"
           >
             <span className="lv-avatar-circle">{initials}</span>
-            <span style={{ display: 'none' }}>Menu</span>
+            <span className="lv-avatar-name">{preferences.userDisplayName || 'Vault Owner'}</span>
           </button>
 
           {profileOpen && (
@@ -262,7 +262,7 @@ export default function Topbar({
                   onOpenPrivacyModal();
                 }}
               >
-                <ShieldCheck size={16} style={{ color: 'var(--teal-hover)' }} />
+                <ShieldCheck size={16} style={{ color: 'var(--sage-deep)' }} />
                 <span>Privacy & Security Info</span>
               </button>
             </div>

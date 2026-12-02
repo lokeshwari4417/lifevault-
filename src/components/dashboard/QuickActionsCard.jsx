@@ -1,39 +1,53 @@
 import React from 'react';
-import { UploadCloud, ScanText, CopyCheck, CalendarClock } from 'lucide-react';
+import {
+  UploadCloud,
+  ScanText,
+  Search,
+  CopyCheck,
+  CalendarClock,
+} from 'lucide-react';
 
 export default function QuickActionsCard({ onNavigate }) {
   const actions = [
     {
       id: 'upload',
-      title: 'Upload Document',
+      title: 'Upload Documents',
       desc: 'Add PDF, JPG, or PNG files',
       icon: UploadCloud,
-      color: 'var(--purple-primary)',
+      color: 'var(--purple-deep)',
       bg: 'var(--purple-soft)',
     },
     {
       id: 'ocr',
-      title: 'Scan Document',
-      desc: 'Extract & edit OCR text',
+      title: 'Scan with OCR',
+      desc: 'Extract & edit document text',
       icon: ScanText,
-      color: 'var(--teal-hover)',
-      bg: 'var(--teal-soft)',
+      color: 'var(--sage-deep)',
+      bg: 'var(--sage-soft)',
+    },
+    {
+      id: 'search',
+      title: 'Search Documents',
+      desc: 'Search OCR text & metadata',
+      icon: Search,
+      color: 'var(--peach-deep)',
+      bg: 'var(--peach-soft)',
     },
     {
       id: 'duplicates',
       title: 'Find Duplicates',
-      desc: 'SHA-256 exact match scan',
+      desc: 'SHA-256 exact hash match',
       icon: CopyCheck,
-      color: '#B45309',
-      bg: 'var(--warning-soft)',
+      color: 'var(--rose-deep)',
+      bg: 'var(--rose-soft)',
     },
     {
       id: 'calendar',
-      title: 'Expiry Calendar',
+      title: 'View Expiry Calendar',
       desc: 'Track upcoming renewals',
       icon: CalendarClock,
-      color: 'var(--success)',
-      bg: 'var(--success-soft)',
+      color: 'var(--purple-deep)',
+      bg: 'var(--purple-soft)',
     },
   ];
 
@@ -42,7 +56,7 @@ export default function QuickActionsCard({ onNavigate }) {
       <div className="lv-card-header">
         <div className="lv-card-title-group">
           <h3 className="card-heading">Quick Actions</h3>
-          <span className="supporting-text">Jump directly to common tasks</span>
+          <span className="supporting-text">Jump straight into any workflow</span>
         </div>
       </div>
 
@@ -58,9 +72,9 @@ export default function QuickActionsCard({ onNavigate }) {
             >
               <div
                 style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 10,
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
                   background: item.bg,
                   color: item.color,
                   display: 'flex',
@@ -68,13 +82,13 @@ export default function QuickActionsCard({ onNavigate }) {
                   justifyContent: 'center',
                 }}
               >
-                <Icon size={19} />
+                <Icon size={20} />
               </div>
               <div>
-                <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--text-primary)' }}>
+                <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--text-primary)' }}>
                   {item.title}
                 </div>
-                <div className="caption-text" style={{ marginTop: 2 }}>
+                <div className="caption-text" style={{ marginTop: 3 }}>
                   {item.desc}
                 </div>
               </div>

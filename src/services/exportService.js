@@ -1,4 +1,3 @@
-import { jsPDF } from 'jspdf';
 import { CATEGORIES } from '../utils/constants.js';
 import { formatBytes, formatDate, getShortFileType } from '../utils/formatters.js';
 import { getExpiryStatus } from './dateExtractionService.js';
@@ -104,9 +103,10 @@ export function exportExpiryReportCsv(documents = []) {
   triggerDownload(blob, `lifevault-expiry-report-${stamp}.csv`);
 }
 
-function createPdfBase(title, subtitle) {
+async function createPdfBase(title, subtitle) {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-  doc.setFillColor(118, 85, 217);
+  doc.setFillColor(150, 117, 212);
   doc.rect(0, 0, 595, 74, 'F');
 
   doc.setTextColor(255, 255, 255);
@@ -118,7 +118,7 @@ function createPdfBase(title, subtitle) {
   doc.setFontSize(11);
   doc.text(`${title}  •  Generated ${new Date().toLocaleDateString()}`, 40, 54);
 
-  doc.setTextColor(114, 120, 139);
+  doc.setTextColor(119, 115, 131);
   doc.setFontSize(9.5);
   doc.text(subtitle, 40, 96);
 
@@ -128,8 +128,8 @@ function createPdfBase(title, subtitle) {
 /**
  * Export PDF Document Inventory Report (excludes sensitive OCR text).
  */
-export function exportInventoryPdf(documents = []) {
-  const pdf = createPdfBase(
+export async function exportInventoryPdf(documents = []) {
+  const pdf = await createPdfBase(
     'Document Inventory Report',
     'Privacy notice: Raw OCR text is excluded from exported reports by default.'
   );
@@ -179,8 +179,8 @@ export function exportInventoryPdf(documents = []) {
 /**
  * Export PDF Category Summary or Expiry Report.
  */
-export function exportExpiryReportPdf(documents = []) {
-  const pdf = createPdfBase(
+export async function exportExpiryReportPdf(documents = []) {
+  const pdf = await createPdfBase(
     'Document Expiry Report',
     'Overview of expired, upcoming, and valid expiry dates stored in your local vault.'
   );

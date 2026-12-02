@@ -64,7 +64,7 @@ export default function StorageInfoModal({
           <div style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 14 }}>
-                <HardDrive size={16} style={{ color: 'var(--teal-accent)' }} />
+                <HardDrive size={16} style={{ color: 'var(--sage-deep)' }} />
                 Browser Origin Storage Quota
               </span>
               <span className="supporting-text">
@@ -79,10 +79,10 @@ export default function StorageInfoModal({
 
         <div className="lv-alert lv-alert-warning">
           <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-          <div style={{ fontSize: 13.5, lineHeight: 1.5 }}>
-            <strong>Important:</strong> IndexedDB is local browser storage, not permanent cloud storage.
-            Clearing browser site data, switching browsers, or device loss can erase locally stored files.
-            Export regular JSON backups from Settings to safeguard your vault.
+          <div style={{ fontSize: 13.5, lineHeight: 1.55 }}>
+            <strong>Important:</strong> IndexedDB is <strong>origin-specific</strong> local browser storage, not permanent cloud storage.
+            Documents saved on one URL (for example <code>localhost</code>) or browser will not automatically appear on a deployed domain or another device.
+            Export regular JSON backups from Settings to safeguard or transfer your vault.
           </div>
         </div>
       </div>

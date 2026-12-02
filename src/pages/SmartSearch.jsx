@@ -17,6 +17,7 @@ export default function SmartSearch({
 }) {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [fileTypeFilter, setFileTypeFilter] = useState('all');
+  const [dateFilter, setDateFilter] = useState('all');
   const [expiryFilter, setExpiryFilter] = useState('all');
 
   const suggestions = useMemo(() => {
@@ -36,37 +37,47 @@ export default function SmartSearch({
       searchDocuments(documents, query, {
         category: categoryFilter,
         fileType: fileTypeFilter,
+        dateFilter,
         expiryFilter,
       }),
-    [documents, query, categoryFilter, fileTypeFilter, expiryFilter]
+    [documents, query, categoryFilter, fileTypeFilter, dateFilter, expiryFilter]
   );
 
   const handleClear = () => {
     onQueryChange('');
     setCategoryFilter('all');
     setFileTypeFilter('all');
+    setDateFilter('all');
     setExpiryFilter('all');
   };
 
+  const hasFilters =
+    Boolean(query) ||
+    categoryFilter !== 'all' ||
+    fileTypeFilter !== 'all' ||
+    dateFilter !== 'all' ||
+    expiryFilter !== 'all';
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div className="lv-page-header">
         <div>
           <h2 className="page-heading">Smart Document Search</h2>
           <p className="lv-page-subtitle">
-            Search across document titles, categories, extracted OCR text, keywords, file types, and dates locally.
+            Search instantly across document titles, categories, extracted OCR text, keywords, and dates.
           </p>
         </div>
       </div>
 
-      {/* Search Bar & Filters */}
-      <div className="lv-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <div className="lv-input-with-icon" style={{ flex: 1, minWidth: 240 }}>
-            <Search size={18} className="lv-input-icon" />
+      {/* Large Search Input & Filters */}
+      <div className="lv-card" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <div className="lv-input-with-icon" style={{ flex: 1, minWidth: 260 }}>
+            <Search size={20} className="lv-input-icon" />
             <input
               type="search"
               className="lv-input"
+              style={{ minHeight: 52, fontSize: 16, paddingLeft: 48 }}
               aria-label="Search vault documents"
               placeholder="Search by document name, OCR text, keyword, category, or YYYY-MM-DD..."
               value={query}
@@ -74,15 +85,15 @@ export default function SmartSearch({
             />
           </div>
 
-          {(query || categoryFilter !== 'all' || fileTypeFilter !== 'all' || expiryFilter !== 'all') && (
+          {hasFilters && (
             <Button variant="secondary" onClick={handleClear}>
               <X size={16} />
-              Clear Search
+              Clear All
             </Button>
           )}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
           <select
             className="lv-select"
             aria-label="Filter search by category"
@@ -95,6 +106,18 @@ export default function SmartSearch({
                 {c}
               </option>
             ))}
+          </select>
+
+          <select
+            className="lv-select"
+            aria-label="Filter search by upload date"
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+          >
+            <option value="all">Any Upload Date</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
+            <option value="90d">Last 90 Days</option>
           </select>
 
           <select
@@ -124,9 +147,9 @@ export default function SmartSearch({
 
         {/* Search Suggestions */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span className="caption-text" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
-            <Sparkles size={13} style={{ color: 'var(--purple-primary)' }} />
-            Suggestions:
+          <span className="caption-text" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 700 }}>
+            <Sparkles size={14} style={{ color: 'var(--purple-deep)' }} />
+            Try searching:
           </span>
           {suggestions.map((term) => (
             <button
@@ -134,7 +157,6 @@ export default function SmartSearch({
               type="button"
               className="lv-btn lv-btn-secondary lv-btn-sm"
               onClick={() => onQueryChange(term)}
-              style={{ borderRadius: 999 }}
             >
               {term}
             </button>
@@ -144,8 +166,8 @@ export default function SmartSearch({
 
       {/* Result Count */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span className="supporting-text" style={{ fontWeight: 600 }}>
-          Showing {results.length} matching document{results.length === 1 ? '' : 's'}
+        <span className="supporting-text" style={{ fontWeight: 700 }}>
+          {results.length} matching document{results.length === 1 ? '' : 's'}
           {query.trim() ? ` for "${query.trim()}"` : ''}
         </span>
       </div>
@@ -155,7 +177,7 @@ export default function SmartSearch({
         <EmptyState
           icon={FileSearch}
           title="No Matching Documents Found"
-          description="Try a different keyword, clear active filters, or check OCR text on your uploaded documents."
+          description="Try a different keyword, clear active filters, or check extracted OCR text on your uploaded documents."
           action={
             <Button variant="secondary" onClick={handleClear}>
               Clear Search & Filters
@@ -168,10 +190,10 @@ export default function SmartSearch({
             const exp = getExpiryStatus(doc.confirmedExpiryDate);
             const fileType = getShortFileType(doc.mimeType, doc.originalFileName);
             return (
-              <div key={doc.id} className="lv-card lv-card-interactive" style={{ padding: 20 }}>
+              <div key={doc.id} className="lv-card lv-card-interactive" style={{ padding: 22 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                   <div style={{ minWidth: 0, flex: 1 }}>
-                    <h3 className="card-heading" style={{ marginBottom: 6 }}>
+                    <h3 className="card-heading" style={{ marginBottom: 8 }}>
                       <SearchHighlight text={doc.displayName} query={query} />
                     </h3>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -187,16 +209,16 @@ export default function SmartSearch({
                   </div>
 
                   <Button size="sm" variant="primary" onClick={() => onPreviewDocument(doc)}>
-                    <Eye size={14} />
+                    <Eye size={15} />
                     Open Document
                   </Button>
                 </div>
 
                 {matchedFields.length > 0 && (
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 12 }}>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 12, alignItems: 'center' }}>
                     <span className="caption-text" style={{ fontWeight: 700 }}>Matched in:</span>
                     {matchedFields.map((field) => (
-                      <Badge key={field} variant="teal">{field}</Badge>
+                      <Badge key={field} variant="sage">{field}</Badge>
                     ))}
                   </div>
                 )}
@@ -205,13 +227,13 @@ export default function SmartSearch({
                   <div
                     style={{
                       marginTop: 12,
-                      padding: '10px 14px',
-                      borderRadius: 10,
+                      padding: '12px 15px',
+                      borderRadius: 12,
                       background: 'var(--bg-primary)',
                       border: '1px solid var(--border-color)',
-                      fontSize: 13.5,
+                      fontSize: 14,
                       color: 'var(--text-secondary)',
-                      lineHeight: 1.55,
+                      lineHeight: 1.6,
                     }}
                   >
                     <SearchHighlight text={snippet} query={query} />

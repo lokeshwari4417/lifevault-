@@ -7,10 +7,13 @@ import {
 } from './pdfService.js';
 
 let activeWorker = null;
+let workerInitPromise = null;
 
 async function getOcrWorker(onProgress) {
   if (activeWorker) return activeWorker;
-  activeWorker = await createWorker('eng', 1, {
+  if (workerInitPromise) return workerInitPromise;
+
+  workerInitPromise = createWorker('eng', 1, {
     logger: (msg) => {
       if (typeof onProgress === 'function' && msg?.status) {
         onProgress({
@@ -19,8 +22,26 @@ async function getOcrWorker(onProgress) {
         });
       }
     },
-  });
-  return activeWorker;
+  })
+    .then((worker) => {
+      activeWorker = worker;
+      return worker;
+    })
+    .catch((err) => {
+      activeWorker = null;
+      const msg = err?.message || '';
+      if (/fetch|network|failed/i.test(msg)) {
+        throw new Error(
+          'Unable to load Tesseract.js OCR language data. Check internet access on first OCR run so the browser can cache eng.traineddata.'
+        );
+      }
+      throw err;
+    })
+    .finally(() => {
+      workerInitPromise = null;
+    });
+
+  return workerInitPromise;
 }
 
 export async function terminateOcrWorker() {

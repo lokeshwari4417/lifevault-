@@ -295,10 +295,11 @@ export default function Settings({
 
               <div className="lv-alert lv-alert-warning">
                 <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-                <span style={{ fontSize: 13.5 }}>
-                  IndexedDB is local browser storage, not permanent cloud storage. Clearing site data,
-                  losing your device, or switching browsers can affect availability. Please export
-                  regular JSON backups.
+                <span style={{ fontSize: 14 }}>
+                  IndexedDB is <strong>origin-specific</strong> local browser storage, not permanent cloud storage.
+                  Documents saved on <code>localhost</code> will not automatically appear on a deployed Vercel domain,
+                  and data does not sync across browsers or devices. Clearing site data removes stored files—export
+                  regular JSON backups to safeguard or move your vault.
                 </span>
               </div>
 

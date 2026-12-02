@@ -1,36 +1,41 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { AlertCircle, RotateCcw } from 'lucide-react';
 import AppLayout from './components/layout/AppLayout.jsx';
 import ToastContainer from './components/common/ToastContainer.jsx';
-import LoadingSpinner from './components/common/LoadingSpinner.jsx';
+import SkeletonLoader from './components/common/SkeletonLoader.jsx';
 import Button from './components/common/Button.jsx';
-import DocumentPreviewModal from './components/documents/DocumentPreviewModal.jsx';
-import DocumentEditModal from './components/documents/DocumentEditModal.jsx';
-
 import Dashboard from './pages/Dashboard.jsx';
-import Documents from './pages/Documents.jsx';
-import Upload from './pages/Upload.jsx';
-import OCRScanner from './pages/OCRScanner.jsx';
-import SmartSearch from './pages/SmartSearch.jsx';
-import ExpiryCalendar from './pages/ExpiryCalendar.jsx';
-import DuplicateFinder from './pages/DuplicateFinder.jsx';
-import Analytics from './pages/Analytics.jsx';
-import Settings from './pages/Settings.jsx';
 
 import { useNotifications } from './hooks/useNotifications.js';
 import { useSettings } from './hooks/useSettings.js';
 import { useVault } from './hooks/useVault.js';
+import { downloadOriginalDocument } from './services/documentService.js';
+
+const Documents = lazy(() => import('./pages/Documents.jsx'));
+const Upload = lazy(() => import('./pages/Upload.jsx'));
+const OCRScanner = lazy(() => import('./pages/OCRScanner.jsx'));
+const SmartSearch = lazy(() => import('./pages/SmartSearch.jsx'));
+const ExpiryCalendar = lazy(() => import('./pages/ExpiryCalendar.jsx'));
+const DuplicateFinder = lazy(() => import('./pages/DuplicateFinder.jsx'));
+const Analytics = lazy(() => import('./pages/Analytics.jsx'));
+const Settings = lazy(() => import('./pages/Settings.jsx'));
+const DocumentPreviewModal = lazy(() => import('./components/documents/DocumentPreviewModal.jsx'));
+const DocumentEditModal = lazy(() => import('./components/documents/DocumentEditModal.jsx'));
 
 export default function App() {
   const [activePage, setActivePage] = useState('dashboard');
   const [globalQuery, setGlobalQuery] = useState('');
+  const [documentsCategoryFilter, setDocumentsCategoryFilter] = useState('all');
   const [ocrSelectedDocId, setOcrSelectedDocId] = useState(null);
-  const [previewDoc, setPreviewDoc] = useState(null);
-  const [editingDoc, setEditingDoc] = useState(null);
+  const [previewDocId, setPreviewDocId] = useState(null);
+  const [editingDocId, setEditingDocId] = useState(null);
 
   const { toasts, notify, removeToast } = useNotifications();
   const { preferences, updatePreference, resetPreferences } = useSettings();
   const vault = useVault(notify);
+
+  const previewDoc = vault.documents.find((d) => d.id === previewDocId) || null;
+  const editingDoc = vault.documents.find((d) => d.id === editingDocId) || null;
 
   const handleGlobalSearchChange = (value) => {
     setGlobalQuery(value);
@@ -48,9 +53,23 @@ export default function App() {
     setActivePage('ocr');
   };
 
+  const handleSelectCategoryFromDashboard = (category) => {
+    setDocumentsCategoryFilter(category);
+    setActivePage('documents');
+  };
+
+  const handleDownloadDoc = (doc) => {
+    try {
+      downloadOriginalDocument(doc);
+      notify(`Downloaded "${doc.originalFileName}".`, 'success');
+    } catch (err) {
+      notify(err?.message || 'Unable to download file.', 'error');
+    }
+  };
+
   const renderPage = () => {
     if (vault.loading) {
-      return <LoadingSpinner label="Opening local IndexedDB vault..." />;
+      return <SkeletonLoader rows={4} />;
     }
 
     if (vault.dbError) {
@@ -80,8 +99,15 @@ export default function App() {
             expiryAlerts={vault.expiryAlerts}
             demoMode={vault.demoMode}
             onToggleDemoMode={vault.toggleDemoMode}
-            onNavigate={setActivePage}
-            onPreviewDocument={(doc) => setPreviewDoc(doc)}
+            onNavigate={(page) => {
+              if (page === 'documents') setDocumentsCategoryFilter('all');
+              setActivePage(page);
+            }}
+            onSelectCategory={handleSelectCategoryFromDashboard}
+            onPreviewDocument={(doc) => setPreviewDocId(doc.id)}
+            onEditDocument={(doc) => setEditingDocId(doc.id)}
+            onTogglePinDocument={vault.togglePinDocument}
+            onDownloadDocument={handleDownloadDoc}
           />
         );
 
@@ -90,9 +116,13 @@ export default function App() {
           <Documents
             documents={vault.documents}
             preferences={preferences}
+            categoryFilter={documentsCategoryFilter}
+            onCategoryFilterChange={setDocumentsCategoryFilter}
             onNavigate={setActivePage}
-            onPreviewDocument={(doc) => setPreviewDoc(doc)}
-            onEditDocument={(doc) => setEditingDoc(doc)}
+            onPreviewDocument={(doc) => setPreviewDocId(doc.id)}
+            onEditDocument={(doc) => setEditingDocId(doc.id)}
+            onOpenInOcr={handleOpenInOcr}
+            onTogglePinDocument={vault.togglePinDocument}
             onDeleteDocument={vault.deleteDocument}
             onBulkDelete={vault.bulkDelete}
             onBulkMoveCategory={vault.bulkMoveCategory}
@@ -131,7 +161,7 @@ export default function App() {
             documents={vault.documents}
             query={globalQuery}
             onQueryChange={setGlobalQuery}
-            onPreviewDocument={(doc) => setPreviewDoc(doc)}
+            onPreviewDocument={(doc) => setPreviewDocId(doc.id)}
           />
         );
 
@@ -141,8 +171,8 @@ export default function App() {
             documents={vault.documents}
             stats={vault.stats}
             onUpdateDocument={vault.updateDocument}
-            onPreviewDocument={(doc) => setPreviewDoc(doc)}
-            onEditDocument={(doc) => setEditingDoc(doc)}
+            onPreviewDocument={(doc) => setPreviewDocId(doc.id)}
+            onEditDocument={(doc) => setEditingDocId(doc.id)}
             notify={notify}
           />
         );
@@ -152,7 +182,7 @@ export default function App() {
           <DuplicateFinder
             duplicateGroups={vault.duplicateGroups}
             stats={vault.stats}
-            onPreviewDocument={(doc) => setPreviewDoc(doc)}
+            onPreviewDocument={(doc) => setPreviewDocId(doc.id)}
             onDeleteDocument={vault.deleteDocument}
             notify={notify}
           />
@@ -194,7 +224,12 @@ export default function App() {
     <>
       <AppLayout
         activePage={activePage}
-        onNavigate={setActivePage}
+        onNavigate={(page) => {
+          if (page === 'documents' && activePage !== 'documents') {
+            setDocumentsCategoryFilter('all');
+          }
+          setActivePage(page);
+        }}
         globalQuery={globalQuery}
         onGlobalSearchChange={handleGlobalSearchChange}
         onGlobalSearchSubmit={handleGlobalSearchSubmit}
@@ -206,29 +241,37 @@ export default function App() {
         demoMode={vault.demoMode}
         onToggleDemoMode={vault.toggleDemoMode}
       >
-        {renderPage()}
+        <Suspense fallback={<SkeletonLoader rows={4} />}>
+          {renderPage()}
+        </Suspense>
       </AppLayout>
 
-      <DocumentPreviewModal
-        key={previewDoc?.id || 'preview-closed'}
-        doc={previewDoc}
-        isOpen={Boolean(previewDoc)}
-        onClose={() => setPreviewDoc(null)}
-        onEdit={(doc) => setEditingDoc(doc)}
-        onOpenInOcr={handleOpenInOcr}
-        notify={notify}
-      />
+      <Suspense fallback={null}>
+        {previewDoc && (
+          <DocumentPreviewModal
+            key={previewDoc.id}
+            doc={previewDoc}
+            isOpen
+            onClose={() => setPreviewDocId(null)}
+            onEdit={(doc) => setEditingDocId(doc.id)}
+            onOpenInOcr={handleOpenInOcr}
+            notify={notify}
+          />
+        )}
 
-      <DocumentEditModal
-        key={editingDoc?.id || 'edit-closed'}
-        doc={editingDoc}
-        isOpen={Boolean(editingDoc)}
-        onClose={() => setEditingDoc(null)}
-        onSave={async (id, updates) => {
-          await vault.updateDocument(id, updates);
-          notify('Document metadata updated in IndexedDB.', 'success');
-        }}
-      />
+        {editingDoc && (
+          <DocumentEditModal
+            key={editingDoc.id}
+            doc={editingDoc}
+            isOpen
+            onClose={() => setEditingDocId(null)}
+            onSave={async (id, updates) => {
+              await vault.updateDocument(id, updates);
+              notify('Document metadata updated in IndexedDB.', 'success');
+            }}
+          />
+        )}
+      </Suspense>
 
       <ToastContainer toasts={toasts} onDismiss={removeToast} />
     </>

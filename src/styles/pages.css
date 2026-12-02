@@ -9,41 +9,45 @@
 }
 
 .lv-page-subtitle {
-  margin-top: 4px;
+  margin-top: 6px;
   color: var(--text-secondary);
   font-size: var(--text-supporting);
 }
 
-/* Dashboard Hero */
+/* Editorial Welcome Hero */
 .lv-hero-banner {
-  background: linear-gradient(135deg, #FFFFFF 0%, #F4F1FD 58%, #ECFAF8 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, var(--purple-soft) 52%, var(--peach-soft) 100%);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
-  padding: 28px 32px;
-  display: flex;
+  padding: 34px 36px;
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  gap: 28px;
   margin-bottom: 24px;
   box-shadow: var(--shadow-sm);
-  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
 }
 
 .lv-hero-content {
-  max-width: 660px;
+  max-width: 680px;
+  position: relative;
+  z-index: 2;
 }
 
 .lv-hero-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
+  gap: 7px;
+  padding: 6px 14px;
   border-radius: var(--radius-pill);
-  background: rgba(118, 85, 217, 0.1);
-  color: var(--purple-primary);
-  font-size: 12.5px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(150, 117, 212, 0.22);
+  color: var(--purple-deep);
+  font-size: 13px;
   font-weight: 700;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .lv-hero-actions {
@@ -51,6 +55,13 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.lv-hero-illustration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Grids */
@@ -63,20 +74,48 @@
 
 .lv-dashboard-grid {
   display: grid;
-  grid-template-columns: 1.55fr 1fr;
-  gap: 20px;
-  margin-bottom: 20px;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 22px;
+  margin-bottom: 22px;
 }
 
 .lv-dashboard-secondary-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 20px;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 22px;
 }
 
+/* Category Gallery */
+.lv-category-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 14px;
+}
+
+.lv-category-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  text-align: left;
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-xs);
+}
+
+.lv-category-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--purple-secondary);
+}
+
+/* Quick Actions */
 .lv-quick-actions-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
 }
 
@@ -100,22 +139,29 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* Document Cards Grid */
-.lv-docs-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 18px;
+/* Pinterest-Inspired Masonry Gallery */
+.lv-masonry-grid {
+  column-count: 4;
+  column-gap: 20px;
 }
 
-.lv-doc-card {
+.lv-masonry-item {
+  break-inside: avoid;
+  margin-bottom: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 18px;
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+}
+
+.lv-masonry-item:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: #E2D5F6;
 }
 
 .lv-doc-thumb {
-  height: 128px;
   border-radius: var(--radius-md);
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
@@ -130,36 +176,59 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lv-masonry-item:hover .lv-doc-thumb img {
+  transform: scale(1.04);
+}
+
+.lv-doc-thumb-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(41, 38, 56, 0.08) 0%, rgba(41, 38, 56, 0.56) 100%);
+  opacity: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 12px;
+  transition: opacity var(--transition-fast);
+}
+
+.lv-doc-thumb:hover .lv-doc-thumb-overlay,
+.lv-doc-thumb:focus-within .lv-doc-thumb-overlay {
+  opacity: 1;
 }
 
 /* Dropzone */
 .lv-dropzone {
-  border: 2px dashed #C7BCEF;
+  border: 2px dashed var(--purple-secondary);
   border-radius: var(--radius-xl);
-  background: linear-gradient(180deg, #FFFFFF 0%, #F9F8FE 100%);
-  padding: 46px 24px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FBF7FF 55%, #FFF7F0 100%);
+  padding: 54px 28px;
   text-align: center;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all var(--transition-base);
 }
 
 .lv-dropzone:hover,
 .lv-dropzone.is-dragging {
-  border-color: var(--purple-primary);
-  background: #F4F1FD;
-  transform: translateY(-1px);
+  border-color: var(--purple-deep);
+  background: linear-gradient(180deg, var(--purple-soft) 0%, var(--peach-soft) 100%);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 /* OCR Two-Pane Workspace */
 .lv-ocr-grid {
   display: grid;
   grid-template-columns: 1fr 1.1fr;
-  gap: 20px;
+  gap: 22px;
   align-items: start;
 }
 
 .lv-preview-stage {
-  background: #F1F3F9;
+  background: #F6EFEA;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   min-height: 420px;
@@ -168,7 +237,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 18px;
 }
 
 /* Calendar */
@@ -180,44 +249,46 @@
 
 .lv-calendar-weekday {
   text-align: center;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-secondary);
   padding: 8px 4px;
 }
 
 .lv-calendar-day {
-  min-height: 98px;
+  min-height: 102px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--bg-card);
-  padding: 8px;
+  padding: 9px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   text-align: left;
-  transition: border-color var(--transition-fast), background var(--transition-fast);
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
 }
 
 .lv-calendar-day:hover {
   border-color: var(--purple-secondary);
+  background: #FCFAFF;
 }
 
 .lv-calendar-day.is-outside {
   background: var(--bg-primary);
-  opacity: 0.58;
+  opacity: 0.56;
 }
 
 .lv-calendar-day.is-today {
   border-color: var(--purple-primary);
-  box-shadow: inset 0 0 0 1px var(--purple-primary);
+  box-shadow: inset 0 0 0 1.5px var(--purple-primary);
+  background: #FAF6FE;
 }
 
 .lv-calendar-event {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 3px 6px;
-  border-radius: 6px;
+  padding: 4px 7px;
+  border-radius: 7px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -227,33 +298,36 @@
 .lv-analytics-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 22px;
 }
 
 .lv-chart-box {
   position: relative;
-  height: 290px;
+  height: 300px;
   width: 100%;
 }
 
 /* Highlight */
 .lv-highlight {
-  background: rgba(245, 158, 11, 0.28);
+  background: #FBE6C9;
   color: var(--text-primary);
-  padding: 0 2px;
-  border-radius: 3px;
-  font-weight: 600;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 700;
 }
 
 /* Settings Layout */
 .lv-settings-grid {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 250px 1fr;
   gap: 22px;
   align-items: start;
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1320px) {
+  .lv-masonry-grid {
+    column-count: 3;
+  }
   .lv-stats-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -263,6 +337,16 @@
 }
 
 @media (max-width: 980px) {
+  .lv-hero-banner {
+    grid-template-columns: 1fr;
+    padding: 26px;
+  }
+  .lv-hero-illustration {
+    display: none;
+  }
+  .lv-masonry-grid {
+    column-count: 2;
+  }
   .lv-dashboard-grid,
   .lv-ocr-grid,
   .lv-analytics-grid,
@@ -275,14 +359,17 @@
 }
 
 @media (max-width: 640px) {
+  .lv-masonry-grid {
+    column-count: 1;
+  }
   .lv-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .lv-hero-banner {
-    padding: 20px;
+    padding: 22px;
   }
   .lv-calendar-day {
-    min-height: 70px;
-    padding: 5px;
+    min-height: 74px;
+    padding: 6px;
   }
 }

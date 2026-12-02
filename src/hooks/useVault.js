@@ -111,6 +111,22 @@ export function useVault(notify) {
     [demoMode, refreshVault]
   );
 
+  const togglePinDocument = useCallback(
+    async (doc) => {
+      if (!doc) return;
+      const nextPinned = !doc.pinned;
+      await updateDocument(doc.id, {
+        pinned: nextPinned,
+        userConfirmed: doc.userConfirmed,
+      });
+      notify?.(
+        nextPinned ? `Pinned "${doc.displayName}" to Favourites.` : `Unpinned "${doc.displayName}".`,
+        'success'
+      );
+    },
+    [notify, updateDocument]
+  );
+
   const deleteDocument = useCallback(
     async (docId) => {
       if (demoMode) {
@@ -260,6 +276,7 @@ export function useVault(notify) {
     refreshVault,
     saveDocument,
     updateDocument,
+    togglePinDocument,
     deleteDocument,
     bulkDelete,
     bulkMoveCategory,

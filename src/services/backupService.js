@@ -173,6 +173,7 @@ export async function restoreValidatedBackup(validatedBackup, mode = 'merge') {
       lastModifiedTimestamp: rawDoc.lastModifiedTimestamp || new Date().toISOString(),
       processingStatus: rawDoc.processingStatus || 'completed',
       userConfirmed: Boolean(rawDoc.userConfirmed),
+      pinned: Boolean(rawDoc.pinned),
     };
 
     await dbApi.put(STORES.DOCUMENTS, cleanDoc);

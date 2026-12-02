@@ -9,6 +9,7 @@ import { computeSha256, buildDuplicateGroups } from '../src/services/duplicateSe
 import { sanitizeText, sanitizeKeywords } from '../src/utils/sanitize.js';
 import { validateUploadFile, isValidIsoDateString } from '../src/utils/validation.js';
 import { parseAndValidateBackupFile } from '../src/services/backupService.js';
+import { CATEGORIES, CATEGORY_META } from '../src/utils/constants.js';
 
 test('classificationService identifies all major categories accurately', () => {
   assert.equal(
@@ -98,7 +99,9 @@ test('summaryService handles insufficient text honestly and summarizes longer te
   assert.ok(richRes.detectedIdentifiers.includes('Policy / Reference Number Detected'));
 });
 
-test('searchDocuments finds matches across name, category, OCR text, keywords, and dates', () => {
+test('searchDocuments finds matches across name, category, OCR text, keywords, dates, and dateFilter', () => {
+  const todayIso = new Date().toISOString();
+  const oldIso = new Date(Date.now() - 120 * 86400000).toISOString();
   const docs = [
     {
       id: '1',
@@ -109,6 +112,7 @@ test('searchDocuments finds matches across name, category, OCR text, keywords, a
       keywords: ['travel', 'international'],
       confirmedExpiryDate: '2029-11-20',
       detectedDates: [],
+      uploadTimestamp: todayIso,
       ocrText: 'Republic of India Passport Holder Demo User',
     },
     {
@@ -120,6 +124,7 @@ test('searchDocuments finds matches across name, category, OCR text, keywords, a
       keywords: ['bescom'],
       confirmedExpiryDate: '',
       detectedDates: [],
+      uploadTimestamp: oldIso,
       ocrText: 'Monthly electricity charges Rs 1420 paid online',
     },
   ];
@@ -130,6 +135,17 @@ test('searchDocuments finds matches across name, category, OCR text, keywords, a
   assert.equal(searchDocuments(docs, 'international').length, 1);
   assert.equal(searchDocuments(docs, 'nonexistent_xyz').length, 0);
   assert.equal(searchDocuments(docs, '', { fileType: 'PDF' }).length, 1);
+  assert.equal(searchDocuments(docs, '', { dateFilter: '30d' }).length, 1);
+  assert.equal(searchDocuments(docs, '', { dateFilter: '90d' }).length, 1);
+});
+
+test('CATEGORY_META defines warm palette metadata for every category', () => {
+  for (const cat of CATEGORIES) {
+    assert.ok(CATEGORY_META[cat], `Missing CATEGORY_META for ${cat}`);
+    assert.ok(CATEGORY_META[cat].shortLabel);
+    assert.ok(CATEGORY_META[cat].color);
+    assert.ok(CATEGORY_META[cat].softBg);
+  }
 });
 
 test('duplicateService detects identical SHA-256 blobs even with different filenames', async () => {

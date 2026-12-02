@@ -156,6 +156,7 @@ export async function saveAnalyzedDocument(analyzed, userOverrides = {}) {
     lastModifiedTimestamp: now,
     processingStatus: 'completed',
     userConfirmed: Boolean(userOverrides.userConfirmed),
+    pinned: Boolean(userOverrides.pinned),
   };
 
   await dbApi.put(STORES.DOCUMENTS, record);
@@ -207,6 +208,8 @@ export async function updateDocumentRecord(docId, updates = {}) {
     processingStatus: updates.processingStatus || existing.processingStatus,
     userConfirmed:
       updates.userConfirmed !== undefined ? Boolean(updates.userConfirmed) : true,
+    pinned:
+      updates.pinned !== undefined ? Boolean(updates.pinned) : Boolean(existing.pinned),
     lastModifiedTimestamp: new Date().toISOString(),
   };
 

@@ -55,15 +55,17 @@ export function getShortFileType(mimeType, fileName = '') {
 export function getCategoryBadgeClass(category) {
   switch (category) {
     case 'Identity Documents':
-      return 'lv-badge-purple';
+    case 'Property Documents':
+    case 'Employment Documents':
+      return 'lv-badge-lavender';
     case 'Educational Documents':
-      return 'lv-badge-teal';
-    case 'Insurance Documents':
-      return 'lv-badge-warning';
     case 'Bills & Receipts':
-      return 'lv-badge-success';
+      return 'lv-badge-sage';
+    case 'Insurance Documents':
+    case 'Financial Documents':
+      return 'lv-badge-peach';
     case 'Medical Documents':
-      return 'lv-badge-danger';
+      return 'lv-badge-rose';
     default:
       return 'lv-badge-neutral';
   }

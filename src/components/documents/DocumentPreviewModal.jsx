@@ -45,7 +45,7 @@ export default function DocumentPreviewModal({
   const [pdfDoc, setPdfDoc] = useState(null);
   const [pdfPage, setPdfPage] = useState(1);
   const [pdfTotalPages, setPdfTotalPages] = useState(1);
-  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfLoading, setPdfLoading] = useState(Boolean(isOpen && doc && (doc.mimeType === 'application/pdf' || (doc.originalFileName || '').toLowerCase().endsWith('.pdf'))));
   const [pdfError, setPdfError] = useState(null);
   const canvasRef = useRef(null);
 
@@ -59,14 +59,6 @@ export default function DocumentPreviewModal({
 
   const objectUrl = useObjectUrl(isOpen && !isPdf ? doc?.fileBlob : null);
 
-  useEffect(() => {
-    setActiveTab('preview');
-    setZoom(1);
-    setRotation(0);
-    setPdfPage(1);
-    setPdfError(null);
-  }, [doc?.id, isOpen]);
-
   // Load PDF when modal opens for a PDF document
   useEffect(() => {
     if (!isOpen || !doc || !isPdf || !(doc.fileBlob instanceof Blob)) {
@@ -75,8 +67,6 @@ export default function DocumentPreviewModal({
 
     let cancelled = false;
     let loaded = null;
-    setPdfLoading(true);
-    setPdfError(null);
 
     loadPdfDocument(doc.fileBlob)
       .then((instance) => {
@@ -88,6 +78,7 @@ export default function DocumentPreviewModal({
         setPdfDoc(instance);
         setPdfTotalPages(instance.numPages);
         setPdfPage(1);
+        setPdfError(null);
       })
       .catch((err) => {
         if (!cancelled) {

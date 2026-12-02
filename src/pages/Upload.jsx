@@ -277,27 +277,33 @@ export default function Upload({
 
         <div
           style={{
-            width: 64,
-            height: 64,
-            borderRadius: 18,
-            background: 'var(--purple-soft)',
-            color: 'var(--purple-primary)',
+            width: 72,
+            height: 72,
+            borderRadius: 22,
+            background: 'linear-gradient(135deg, var(--purple-soft) 0%, var(--peach-soft) 100%)',
+            color: 'var(--purple-deep)',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            marginBottom: 14,
+            marginBottom: 16,
           }}
         >
-          <UploadCloud size={30} />
+          <UploadCloud size={32} />
         </div>
-        <h3 className="section-heading" style={{ marginBottom: 6 }}>
-          Drag & drop documents here
+        <h3 className="section-heading" style={{ marginBottom: 8 }}>
+          Drag & drop your documents here
         </h3>
-        <p className="supporting-text" style={{ marginBottom: 18 }}>
-          Supports multiple PDF, JPG, JPEG, and PNG files • Processed 100% locally in your browser
+        <p className="supporting-text" style={{ marginBottom: 14 }}>
+          Select multiple files at once • Processed 100% locally in your browser without cloud uploads
         </p>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
+          <Badge variant="lavender">PDF, JPG, JPEG, PNG</Badge>
+          <Badge variant="peach">Max {formatBytes(MAX_FILE_SIZE_BYTES)} per file</Badge>
+          <Badge variant="sage">Auto OCR & SHA-256</Badge>
+        </div>
         <Button
           variant="primary"
+          size="lg"
           onClick={(e) => {
             e.stopPropagation();
             fileInputRef.current?.click();
@@ -345,7 +351,7 @@ export default function Upload({
                     ) : item.fileType === 'PDF' ? (
                       <FileText size={24} style={{ color: 'var(--purple-primary)' }} />
                     ) : (
-                      <ImageIcon size={24} style={{ color: 'var(--teal-accent)' }} />
+                      <ImageIcon size={24} style={{ color: 'var(--sage-deep)' }} />
                     )}
                   </div>
 

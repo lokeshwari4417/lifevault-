@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   FolderLock,
   LayoutGrid,
@@ -9,6 +9,7 @@ import {
   FolderInput,
   Search,
   X,
+  Pin,
 } from 'lucide-react';
 import Button from '../components/common/Button.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
@@ -24,42 +25,47 @@ import { exportInventoryCsv } from '../services/exportService.js';
 export default function Documents({
   documents,
   preferences,
+  categoryFilter,
+  onCategoryFilterChange,
   onNavigate,
   onPreviewDocument,
   onEditDocument,
+  onOpenInOcr,
+  onTogglePinDocument,
   onDeleteDocument,
   onBulkDelete,
   onBulkMoveCategory,
   notify,
 }) {
-  const [viewMode, setViewMode] = useState(preferences.defaultView || 'cards');
+  const [viewModeOverride, setViewModeOverride] = useState(null);
+  const viewMode = viewModeOverride || preferences.defaultView || 'cards';
+
   const [filterText, setFilterText] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('all');
   const [fileTypeFilter, setFileTypeFilter] = useState('all');
   const [expiryFilter, setExpiryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('all');
+  const [pinnedOnly, setPinnedOnly] = useState(false);
   const [sortBy, setSortBy] = useState('newest');
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkCategory, setBulkCategory] = useState(CATEGORIES[0]);
-  const [deleteTarget, setDeleteTarget] = useState(null); // single doc or 'bulk'
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    setViewMode(preferences.defaultView || 'cards');
-  }, [preferences.defaultView]);
-
-  // Keep selectedIds valid if docs are deleted
-  useEffect(() => {
+  const validSelectedIds = useMemo(() => {
     const validSet = new Set(documents.map((d) => d.id));
-    setSelectedIds((prev) => prev.filter((id) => validSet.has(id)));
-  }, [documents]);
+    return selectedIds.filter((id) => validSet.has(id));
+  }, [documents, selectedIds]);
+
+  const todayIsoDate = new Date().toISOString().slice(0, 10);
 
   const filteredDocuments = useMemo(() => {
-    const now = Date.now();
+    const nowMs = new Date(`${todayIsoDate}T23:59:59`).getTime();
     const q = filterText.trim().toLowerCase();
 
     const list = documents.filter((doc) => {
+      if (pinnedOnly && !doc.pinned) return false;
+
       if (q) {
         const hay = `${doc.displayName} ${doc.originalFileName} ${doc.category} ${(doc.keywords || []).join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -81,7 +87,7 @@ export default function Documents({
 
       if (dateFilter !== 'all') {
         const uploadedMs = new Date(doc.uploadTimestamp).getTime();
-        const ageDays = (now - uploadedMs) / 86400000;
+        const ageDays = (nowMs - uploadedMs) / 86400000;
         if (dateFilter === '7d' && ageDays > 7) return false;
         if (dateFilter === '30d' && ageDays > 30) return false;
         if (dateFilter === '90d' && ageDays > 90) return false;
@@ -92,6 +98,10 @@ export default function Documents({
 
     list.sort((a, b) => {
       switch (sortBy) {
+        case 'pinned_first': {
+          if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+          return new Date(b.uploadTimestamp) - new Date(a.uploadTimestamp);
+        }
         case 'oldest':
           return new Date(a.uploadTimestamp) - new Date(b.uploadTimestamp);
         case 'name_asc':
@@ -115,6 +125,7 @@ export default function Documents({
     return list;
   }, [
     documents,
+    pinnedOnly,
     filterText,
     categoryFilter,
     fileTypeFilter,
@@ -122,6 +133,7 @@ export default function Documents({
     statusFilter,
     dateFilter,
     sortBy,
+    todayIsoDate,
   ]);
 
   const toggleSelect = (id) => {
@@ -132,7 +144,7 @@ export default function Documents({
 
   const toggleSelectAll = () => {
     const visibleIds = filteredDocuments.map((d) => d.id);
-    const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.includes(id));
+    const allSelected = visibleIds.length > 0 && visibleIds.every((id) => validSelectedIds.includes(id));
     if (allSelected) {
       setSelectedIds((prev) => prev.filter((id) => !visibleIds.includes(id)));
     } else {
@@ -166,8 +178,8 @@ export default function Documents({
     setDeleting(true);
     try {
       if (deleteTarget === 'bulk') {
-        await onBulkDelete(selectedIds);
-        notify?.(`Deleted ${selectedIds.length} selected document(s).`, 'success');
+        await onBulkDelete(validSelectedIds);
+        notify?.(`Deleted ${validSelectedIds.length} selected document(s).`, 'success');
         setSelectedIds([]);
       } else if (deleteTarget) {
         await onDeleteDocument(deleteTarget.id);
@@ -183,8 +195,8 @@ export default function Documents({
 
   const handleBulkMove = async () => {
     try {
-      await onBulkMoveCategory(selectedIds, bulkCategory);
-      notify?.(`Moved ${selectedIds.length} document(s) to ${bulkCategory}.`, 'success');
+      await onBulkMoveCategory(validSelectedIds, bulkCategory);
+      notify?.(`Moved ${validSelectedIds.length} document(s) to ${bulkCategory}.`, 'success');
       setSelectedIds([]);
     } catch (err) {
       notify?.(err?.message || 'Bulk category update failed.', 'error');
@@ -192,49 +204,67 @@ export default function Documents({
   };
 
   const handleBulkExport = () => {
-    const selectedDocs = documents.filter((d) => selectedIds.includes(d.id));
+    const selectedDocs = documents.filter((d) => validSelectedIds.includes(d.id));
     exportInventoryCsv(selectedDocs);
     notify?.(`Exported CSV metadata for ${selectedDocs.length} selected document(s).`, 'success');
   };
 
   const resetFilters = () => {
     setFilterText('');
-    setCategoryFilter('all');
+    onCategoryFilterChange('all');
     setFileTypeFilter('all');
     setExpiryFilter('all');
     setStatusFilter('all');
     setDateFilter('all');
+    setPinnedOnly(false);
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div className="lv-page-header">
         <div>
-          <h2 className="page-heading">My Document Vault</h2>
+          <h2 className="page-heading">My Document Gallery</h2>
           <p className="lv-page-subtitle">
-            Manage, filter, sort, preview, and organize all locally stored documents.
+            Discover, pin, filter, preview, and organize your personal documents in masonry or table view.
           </p>
         </div>
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ display: 'inline-flex', background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 10, padding: 3 }}>
+          <Button
+            size="sm"
+            variant={pinnedOnly ? 'primary' : 'secondary'}
+            onClick={() => setPinnedOnly((p) => !p)}
+          >
+            <Pin size={15} />
+            {pinnedOnly ? 'Pinned Only' : 'Favourites'}
+          </Button>
+
+          <div
+            style={{
+              display: 'inline-flex',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
+              borderRadius: 999,
+              padding: 4,
+            }}
+          >
             <button
               type="button"
               className={`lv-btn lv-btn-sm ${viewMode === 'cards' ? 'lv-btn-primary' : 'lv-btn-ghost'}`}
-              onClick={() => setViewMode('cards')}
-              aria-label="Card view"
+              onClick={() => setViewModeOverride('cards')}
+              aria-label="Masonry gallery view"
             >
               <LayoutGrid size={15} />
-              Cards
+              Gallery
             </button>
             <button
               type="button"
               className={`lv-btn lv-btn-sm ${viewMode === 'table' ? 'lv-btn-primary' : 'lv-btn-ghost'}`}
-              onClick={() => setViewMode('table')}
-              aria-label="Table view"
+              onClick={() => setViewModeOverride('table')}
+              aria-label="List table view"
             >
               <List size={15} />
-              Table
+              List
             </button>
           </div>
 
@@ -246,11 +276,11 @@ export default function Documents({
       </div>
 
       {/* Filter & Sort Controls */}
-      <div className="lv-card" style={{ padding: 18 }}>
+      <div className="lv-card" style={{ padding: 20 }}>
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
             gap: 12,
           }}
         >
@@ -268,7 +298,7 @@ export default function Documents({
             className="lv-select"
             aria-label="Filter by category"
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
+            onChange={(e) => onCategoryFilterChange(e.target.value)}
           >
             <option value="all">All Categories</option>
             {CATEGORIES.map((c) => (
@@ -333,6 +363,7 @@ export default function Documents({
             onChange={(e) => setSortBy(e.target.value)}
           >
             <option value="newest">Sort: Newest First</option>
+            <option value="pinned_first">Sort: Pinned First</option>
             <option value="oldest">Sort: Oldest First</option>
             <option value="name_asc">Sort: Name A–Z</option>
             <option value="name_desc">Sort: Name Z–A</option>
@@ -343,13 +374,13 @@ export default function Documents({
       </div>
 
       {/* Bulk Action Bar */}
-      {selectedIds.length > 0 && (
+      {validSelectedIds.length > 0 && (
         <div
           className="lv-card"
           style={{
-            padding: '12px 18px',
-            background: '#F4F1FD',
-            borderColor: 'rgba(118, 85, 217, 0.3)',
+            padding: '14px 20px',
+            background: 'var(--purple-soft)',
+            borderColor: 'var(--purple-secondary)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -358,7 +389,7 @@ export default function Documents({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <strong>{selectedIds.length} selected</strong>
+            <strong>{validSelectedIds.length} selected</strong>
             <Button size="sm" variant="ghost" onClick={() => setSelectedIds([])}>
               <X size={14} />
               Clear
@@ -399,8 +430,8 @@ export default function Documents({
       {documents.length === 0 ? (
         <EmptyState
           icon={FolderLock}
-          title="Your Document Vault is Empty"
-          description="Upload PDFs, JPG, JPEG, or PNG documents to store them securely inside your browser's IndexedDB storage."
+          title="Your Document Gallery is Empty"
+          description="Upload PDFs, JPG, JPEG, or PNG documents to build your private, visual browser vault."
           action={
             <Button variant="primary" onClick={() => onNavigate('upload')}>
               <Plus size={16} />
@@ -412,7 +443,7 @@ export default function Documents({
         <EmptyState
           icon={Search}
           title="No Documents Match Your Filters"
-          description="Try clearing or adjusting your category, file type, date, or expiry filters."
+          description="Try clearing or adjusting your category, favourite, file type, date, or expiry filters."
           action={
             <Button variant="secondary" onClick={resetFilters}>
               Reset All Filters
@@ -420,15 +451,17 @@ export default function Documents({
           }
         />
       ) : viewMode === 'cards' ? (
-        <div className="lv-docs-grid">
+        <div className="lv-masonry-grid">
           {filteredDocuments.map((doc) => (
             <DocumentCard
               key={doc.id}
               doc={doc}
-              selected={selectedIds.includes(doc.id)}
+              selected={validSelectedIds.includes(doc.id)}
               onToggleSelect={toggleSelect}
+              onTogglePin={onTogglePinDocument}
               onPreview={onPreviewDocument}
               onEdit={onEditDocument}
+              onOpenInOcr={onOpenInOcr}
               onDownload={handleDownload}
               onCopyText={handleCopyText}
               onDelete={(target) => setDeleteTarget(target)}
@@ -438,9 +471,10 @@ export default function Documents({
       ) : (
         <DocumentTable
           documents={filteredDocuments}
-          selectedIds={selectedIds}
+          selectedIds={validSelectedIds}
           onToggleSelect={toggleSelect}
           onToggleSelectAll={toggleSelectAll}
+          onTogglePin={onTogglePinDocument}
           onPreview={onPreviewDocument}
           onEdit={onEditDocument}
           onDownload={handleDownload}
@@ -457,7 +491,7 @@ export default function Documents({
         title={deleteTarget === 'bulk' ? 'Delete Selected Documents?' : 'Delete Document?'}
         message={
           deleteTarget === 'bulk'
-            ? `Are you sure you want to permanently remove ${selectedIds.length} document(s) from local IndexedDB storage? This cannot be undone unless you have a backup.`
+            ? `Are you sure you want to permanently remove ${validSelectedIds.length} document(s) from local IndexedDB storage? This cannot be undone unless you have a backup.`
             : `Are you sure you want to permanently remove "${deleteTarget?.displayName}" from your local vault?`
         }
         confirmLabel="Delete Permanently"

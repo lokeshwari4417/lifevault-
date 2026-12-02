@@ -41,6 +41,7 @@ export default function HelpPrivacyModal({ mode, onClose }) {
             <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--text-secondary)', fontSize: 13.5, lineHeight: 1.65 }}>
               <li>IndexedDB is browser-local storage and is <strong>not encrypted by default</strong>. Anyone with unlocked access to your OS user session and browser profile could inspect browser site data.</li>
               <li>LifeVault is a personal document organizer, not an official government document verification platform.</li>
+              <li>IndexedDB is <strong>origin-specific</strong>: files stored on <code>localhost</code> do not automatically sync to a deployed Vercel domain or across devices. Use JSON Backup &amp; Restore to transfer your vault.</li>
               <li>Clearing browser data or changing devices removes IndexedDB files unless you export a backup package first.</li>
               <li>Exported PDF and CSV reports exclude raw OCR text by default to reduce accidental exposure.</li>
             </ul>

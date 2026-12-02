@@ -6,8 +6,14 @@ import { getExpiryStatus } from './dateExtractionService.js';
  */
 export function searchDocuments(documents = [], query = '', filters = {}) {
   const q = (query || '').trim().toLowerCase();
-  const { category = 'all', fileType = 'all', expiryFilter = 'all' } = filters;
+  const {
+    category = 'all',
+    fileType = 'all',
+    expiryFilter = 'all',
+    dateFilter = 'all',
+  } = filters;
 
+  const nowMs = Date.now();
   const results = [];
 
   for (const doc of documents) {
@@ -15,6 +21,14 @@ export function searchDocuments(documents = [], query = '', filters = {}) {
 
     const shortType = getShortFileType(doc.mimeType, doc.originalFileName);
     if (fileType !== 'all' && shortType !== fileType) continue;
+
+    if (dateFilter !== 'all') {
+      const uploadedMs = new Date(doc.uploadTimestamp).getTime();
+      const ageDays = (nowMs - uploadedMs) / 86400000;
+      if (dateFilter === '7d' && ageDays > 7) continue;
+      if (dateFilter === '30d' && ageDays > 30) continue;
+      if (dateFilter === '90d' && ageDays > 90) continue;
+    }
 
     const expStatus = getExpiryStatus(doc.confirmedExpiryDate);
     if (expiryFilter === 'expired' && expStatus.code !== 'expired') continue;

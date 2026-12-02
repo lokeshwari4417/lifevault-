@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Calendar, Save } from 'lucide-react';
 import Modal from '../common/Modal.jsx';
 import Button from '../common/Button.jsx';
@@ -12,25 +12,14 @@ export default function DocumentEditModal({
   onClose,
   onSave,
 }) {
-  const [displayName, setDisplayName] = useState('');
-  const [category, setCategory] = useState('Other Documents');
-  const [keywordsText, setKeywordsText] = useState('');
-  const [confirmedExpiryDate, setConfirmedExpiryDate] = useState('');
-  const [notes, setNotes] = useState('');
-  const [ocrText, setOcrText] = useState('');
+  const [displayName, setDisplayName] = useState(doc?.displayName || doc?.originalFileName || '');
+  const [category, setCategory] = useState(doc?.category || 'Other Documents');
+  const [keywordsText, setKeywordsText] = useState((doc?.keywords || []).join(', '));
+  const [confirmedExpiryDate, setConfirmedExpiryDate] = useState(doc?.confirmedExpiryDate || '');
+  const [notes, setNotes] = useState(doc?.notes || '');
+  const [ocrText, setOcrText] = useState(doc?.ocrText || '');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!doc || !isOpen) return;
-    setDisplayName(doc.displayName || doc.originalFileName || '');
-    setCategory(doc.category || 'Other Documents');
-    setKeywordsText((doc.keywords || []).join(', '));
-    setConfirmedExpiryDate(doc.confirmedExpiryDate || '');
-    setNotes(doc.notes || '');
-    setOcrText(doc.ocrText || '');
-    setError('');
-  }, [doc, isOpen]);
 
   if (!doc || !isOpen) return null;
 

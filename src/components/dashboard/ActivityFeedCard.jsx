@@ -3,8 +3,8 @@ import { UploadCloud, Edit3, Trash2, Download, Activity } from 'lucide-react';
 import { formatDateTime } from '../../utils/formatters.js';
 
 const TYPE_META = {
-  upload: { icon: UploadCloud, color: 'var(--purple-primary)', bg: 'var(--purple-soft)' },
-  edit: { icon: Edit3, color: 'var(--teal-hover)', bg: 'var(--teal-soft)' },
+  upload: { icon: UploadCloud, color: 'var(--purple-deep)', bg: 'var(--purple-soft)' },
+  edit: { icon: Edit3, color: 'var(--sage-deep)', bg: 'var(--sage-soft)' },
   delete: { icon: Trash2, color: 'var(--danger)', bg: 'var(--danger-soft)' },
   export: { icon: Download, color: 'var(--success)', bg: 'var(--success-soft)' },
 };

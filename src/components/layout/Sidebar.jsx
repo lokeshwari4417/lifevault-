@@ -134,15 +134,30 @@ export default function Sidebar({
           onClick={onOpenStorageModal}
           title="Storage Information"
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <HardDrive size={18} style={{ color: 'var(--purple-primary)', flexShrink: 0 }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+            <div
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 12,
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-color)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--purple-deep)',
+                flexShrink: 0,
+              }}
+            >
+              <HardDrive size={18} />
+            </div>
             <div className="lv-storage-box-detail" style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 700 }}>
-                <span>Local Storage</span>
-                <span style={{ color: 'var(--purple-primary)' }}>{formatBytes(stats.totalBytes)}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 700 }}>
+                <span>Local Vault</span>
+                <span style={{ color: 'var(--purple-deep)' }}>{formatBytes(stats.totalBytes)}</span>
               </div>
               <div className="caption-text" style={{ marginTop: 2 }}>
-                {stats.totalDocuments} doc{stats.totalDocuments === 1 ? '' : 's'} in IndexedDB
+                {stats.totalDocuments} doc{stats.totalDocuments === 1 ? '' : 's'} stored
               </div>
             </div>
           </div>
@@ -164,8 +179,8 @@ export default function Sidebar({
           onClick={onOpenPrivacyModal}
           title={collapsed ? 'Privacy Information' : undefined}
         >
-          <Lock size={18} style={{ flexShrink: 0, color: 'var(--teal-hover)' }} />
-          <span className="lv-nav-label">Privacy Information</span>
+          <Lock size={18} style={{ flexShrink: 0, color: 'var(--sage-deep)' }} />
+          <span className="lv-nav-label">Privacy Info</span>
         </button>
       </div>
     </aside>

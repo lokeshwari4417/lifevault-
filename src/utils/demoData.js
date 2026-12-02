@@ -78,7 +78,8 @@ export async function generateIsolatedDemoVault() {
         { isoDate: '2016-08-10', rawText: '10/08/2016', role: 'issue', label: 'Issue Date', confidence: 85, context: 'Date of Issue: 10/08/2016' },
         { isoDate: addDaysIso(24), rawText: addDaysIso(24), role: 'expiry', label: 'Detected Expiry (Date of Expiry)', confidence: 90, context: `Date of Expiry: ${addDaysIso(24)}` },
       ],
-      accent: '#7655D9',
+      accent: '#9675D4',
+      pinned: true,
       daysAgo: 2,
     },
     {
@@ -96,7 +97,8 @@ export async function generateIsolatedDemoVault() {
       detectedDates: [
         { isoDate: addDaysIso(5), rawText: addDaysIso(5), role: 'expiry', label: 'Detected Expiry (Renewal Date)', confidence: 90, context: `Renewal Date: ${addDaysIso(5)}` },
       ],
-      accent: '#F59E0B',
+      accent: '#E6A34B',
+      pinned: true,
       daysAgo: 6,
     },
     {
@@ -115,7 +117,8 @@ export async function generateIsolatedDemoVault() {
         { isoDate: '1995-05-15', rawText: '15/05/1995', role: 'birth', label: 'Date of Birth', confidence: 85, context: 'Date of Birth: 15/05/1995' },
         { isoDate: addDaysIso(-12), rawText: addDaysIso(-12), role: 'expiry', label: 'Detected Expiry (Valid Until)', confidence: 90, context: `Valid Until: ${addDaysIso(-12)}` },
       ],
-      accent: '#EF4444',
+      accent: '#D96A72',
+      pinned: false,
       daysAgo: 14,
     },
     {
@@ -129,7 +132,8 @@ export async function generateIsolatedDemoVault() {
       ocrText:
         'INSTITUTE OF TECHNOLOGY UNIVERSITY\nSTATEMENT OF MARKS - SEMESTER 8 EXAMINATION\nRegister Number: CS2022041\nCourse: B.E. Computer Science and Engineering\nCGPA: 9.14\nResult: First Class with Distinction',
       detectedDates: [],
-      accent: '#14B8A6',
+      accent: '#91B9A8',
+      pinned: false,
       daysAgo: 20,
     },
     {
@@ -146,7 +150,8 @@ export async function generateIsolatedDemoVault() {
       detectedDates: [
         { isoDate: addDaysIso(180), rawText: addDaysIso(180), role: 'expiry', label: 'Detected Expiry (Valid Until)', confidence: 90, context: `Warranty Valid Until: ${addDaysIso(180)}` },
       ],
-      accent: '#16A34A',
+      accent: '#3D9C72',
+      pinned: false,
       daysAgo: 28,
     },
   ];
@@ -185,6 +190,7 @@ export async function generateIsolatedDemoVault() {
       lastModifiedTimestamp: ts,
       processingStatus: 'completed',
       userConfirmed: true,
+      pinned: Boolean(spec.pinned),
       isDemo: true,
     });
   }

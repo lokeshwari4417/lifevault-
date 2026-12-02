@@ -15,17 +15,75 @@ export const CATEGORIES = [
   'Other Documents',
 ];
 
-export const CATEGORY_COLORS = {
-  'Identity Documents': '#7655D9',
-  'Educational Documents': '#14B8A6',
-  'Financial Documents': '#3B82F6',
-  'Insurance Documents': '#F59E0B',
-  'Medical Documents': '#EC4899',
-  'Property Documents': '#8B5CF6',
-  'Employment Documents': '#06B6D4',
-  'Bills & Receipts': '#16A34A',
-  'Other Documents': '#64748B',
+export const CATEGORY_META = {
+  'Identity Documents': {
+    shortLabel: 'Identity',
+    color: '#9675D4',
+    softBg: '#F0E9FA',
+    textColor: '#7653B6',
+    icon: 'Fingerprint',
+  },
+  'Educational Documents': {
+    shortLabel: 'Education',
+    color: '#91B9A8',
+    softBg: '#EEF6F2',
+    textColor: '#3D9C72',
+    icon: 'GraduationCap',
+  },
+  'Financial Documents': {
+    shortLabel: 'Finance',
+    color: '#F2BE91',
+    softBg: '#FEF4EB',
+    textColor: '#B86E2B',
+    icon: 'Landmark',
+  },
+  'Insurance Documents': {
+    shortLabel: 'Insurance',
+    color: '#E6A34B',
+    softBg: '#FDF4E6',
+    textColor: '#A66518',
+    icon: 'ShieldPlus',
+  },
+  'Medical Documents': {
+    shortLabel: 'Medical',
+    color: '#E9A0AD',
+    softBg: '#FDF0F2',
+    textColor: '#C45D6D',
+    icon: 'HeartPulse',
+  },
+  'Property Documents': {
+    shortLabel: 'Property',
+    color: '#B79CE6',
+    softBg: '#F5EFFB',
+    textColor: '#7653B6',
+    icon: 'Home',
+  },
+  'Employment Documents': {
+    shortLabel: 'Employment',
+    color: '#7653B6',
+    softBg: '#EFE9F9',
+    textColor: '#5B3D94',
+    icon: 'Briefcase',
+  },
+  'Bills & Receipts': {
+    shortLabel: 'Bills & Receipts',
+    color: '#3D9C72',
+    softBg: '#EAF5F0',
+    textColor: '#2D7B59',
+    icon: 'Receipt',
+  },
+  'Other Documents': {
+    shortLabel: 'Others',
+    color: '#A59FB0',
+    softBg: '#F6F0EC',
+    textColor: '#6D687A',
+    icon: 'FolderOpen',
+  },
 };
+
+export const CATEGORY_COLORS = Object.fromEntries(
+  Object.entries(CATEGORY_META).map(([k, v]) => [k, v.color])
+);
 
 export const SUPPORTED_MIME_TYPES = [
   'application/pdf',

@@ -1,11 +1,12 @@
 import React from 'react';
+import AnimatedNumber from './AnimatedNumber.jsx';
 
 export default function StatCard({
   label,
   value,
   icon: Icon,
   accentBg = 'var(--purple-soft)',
-  accentColor = 'var(--purple-primary)',
+  accentColor = 'var(--purple-deep)',
   hint = '',
   onClick = null,
 }) {
@@ -22,14 +23,16 @@ export default function StatCard({
             className="lv-stat-icon"
             style={{ background: accentBg, color: accentColor }}
           >
-            <Icon size={20} />
+            <Icon size={21} />
           </div>
         )}
       </div>
       <div>
-        <div className="lv-stat-value">{value}</div>
+        <div className="lv-stat-value">
+          {typeof value === 'number' ? <AnimatedNumber value={value} /> : value}
+        </div>
         {hint && (
-          <div className="caption-text" style={{ marginTop: 4 }}>
+          <div className="caption-text" style={{ marginTop: 6 }}>
             {hint}
           </div>
         )}

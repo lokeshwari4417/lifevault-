@@ -17,7 +17,7 @@ export default function CategoryChart({ documents }) {
         datasets: [
           {
             data: counts.map((c) => c.count),
-            backgroundColor: counts.map((c) => CATEGORY_COLORS[c.cat] || '#7655D9'),
+            backgroundColor: counts.map((c) => CATEGORY_COLORS[c.cat] || '#9675D4'),
             borderWidth: 2,
             borderColor: '#FFFFFF',
             hoverOffset: 6,
@@ -32,8 +32,8 @@ export default function CategoryChart({ documents }) {
             labels: {
               boxWidth: 12,
               padding: 14,
-              color: '#20243A',
-              font: { family: 'Inter, sans-serif', size: 12, weight: '600' },
+              color: '#292638',
+              font: { family: 'Plus Jakarta Sans, Inter, sans-serif', size: 12.5, weight: '600' },
             },
           },
         },
